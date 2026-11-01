@@ -37,7 +37,7 @@ export async function generateMetadata({
       description,
       url: `/${summary.name}`,
       images: cover
-        ? [{ url: assetUrl(cover.derived.og.path), width: 1200, height: 630, alt: summary.title }]
+        ? [{ url: assetUrl(cover.derived.og.path), width: 1200, height: 630, alt: cover.title }]
         : undefined,
     },
   };

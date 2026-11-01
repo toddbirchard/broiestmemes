@@ -28,8 +28,10 @@ const jetbrains = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
-// The share image lives alongside this file as opengraph-image.tsx, and the
-// icons as icon.png / apple-icon.png; Next injects all three automatically.
+// The share image lives alongside this file as opengraph-image.jpg (alt text in
+// opengraph-image.alt.txt), and the icons as icon.png / apple-icon.png; Next
+// injects all of them automatically, mirroring the share image into the
+// twitter:image tags too.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -47,7 +49,8 @@ export const metadata: Metadata = {
     url: "/",
   },
   twitter: { card: "summary_large_image" },
-  robots: { index: true, follow: true },
+  // No `robots` here: index/follow is already the default, and an explicit one
+  // is emitted alongside the noindex Next adds to 404s, contradicting it.
   appleWebApp: { title: SITE_NAME, statusBarStyle: "black-translucent" },
   // Byte counts and timestamps are all over the page; stop iOS Safari from
   // turning digit runs into tel: links.
