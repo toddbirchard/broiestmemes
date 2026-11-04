@@ -9,18 +9,11 @@ import type {
 } from "../src/types/manifest.ts";
 
 /**
- * Frame ratio of the collage card's primary tile. Covers are chosen to sit close
- * to this so the mosaic reads as deliberate rather than as arbitrary crops.
- */
-const COVER_TARGET_ASPECT = 4 / 3;
-
-/**
  * Pick up to 4 cover ids for a category: [primary, secondary, secondary, hover].
  *
- * Deterministic by construction — the comparator fully orders entries and breaks
- * ties on `id`, so covers never flicker between pipeline runs. Stills are
- * preferred over animated entries because the card renders a static poster
- * anyway and a still's first frame is a more honest thumbnail.
+ * Newest first, so a card previews what was most recently added to it. Ties on
+ * `timeCreated` break on `id`, keeping the choice deterministic between runs —
+ * covers only change when the category actually gains or loses an entry.
  */
 function pickCovers(entries: MemeEntry[]): string[] {
   // Audio has no frame worth showing, so it's skipped — unless that would leave
@@ -30,18 +23,12 @@ function pickCovers(entries: MemeEntry[]): string[] {
   const visual = entries.filter((e) => e.kind !== "audio");
   const pool = visual.length > 0 ? visual : entries;
 
-  const scored = pool
-    .map((e) => ({
-      id: e.id,
-      // Log-ratio distance so 2:1 and 1:2 are penalised equally.
-      distance: Math.abs(Math.log(e.aspect / COVER_TARGET_ASPECT)),
-      animatedPenalty: e.kind === "animated" ? 1 : 0,
-    }))
+  return [...pool]
     .sort(
-      (a, b) =>
-        a.animatedPenalty - b.animatedPenalty || a.distance - b.distance || a.id.localeCompare(b.id)
-    );
-  return scored.slice(0, 4).map((s) => s.id);
+      (a, b) => b.source.timeCreated.localeCompare(a.source.timeCreated) || a.id.localeCompare(b.id)
+    )
+    .slice(0, 4)
+    .map((e) => e.id);
 }
 
 export function buildCategories(entries: MemeEntry[]): CategorySummary[] {
