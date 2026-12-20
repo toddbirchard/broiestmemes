@@ -73,12 +73,17 @@ export async function listBucket(): Promise<ListedObject[]> {
  */
 const NON_MEDIA_EXT = /\.(psd|rtf)$/i;
 
+/** OS metadata files that ride along with uploads from a Mac (Finder's `.DS_Store`). */
+const OS_JUNK_FILE = /(^|\/)\.DS_Store$/i;
+
 /**
  * Source memes only: drops the 114 zero-byte directory placeholders,
  * everything the pipeline itself wrote under `_derived/`, and non-media files.
  */
 export function sourceObjects(all: ListedObject[]): ListedObject[] {
-  return all.filter((o) => isSourceObject(o.name) && !NON_MEDIA_EXT.test(o.name));
+  return all.filter(
+    (o) => isSourceObject(o.name) && !NON_MEDIA_EXT.test(o.name) && !OS_JUNK_FILE.test(o.name)
+  );
 }
 
 /** Download an original over anonymous public HTTPS. */

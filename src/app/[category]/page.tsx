@@ -6,11 +6,26 @@ import { assetUrl } from "@/lib/assets";
 import { getCategory, getCategoryNeighbours, getHome } from "@/lib/catalog";
 import { formatBytes, formatCount, formatSpan } from "@/lib/format";
 import { baseOpenGraph, SITE_NAME } from "@/lib/metadata";
+import type { MemeEntry } from "@/types/manifest";
 
 /** All 112 categories are prerendered; there are few enough that it's ~free. */
 export async function generateStaticParams() {
   const index = await getHome();
   return index.categories.map((c) => ({ category: c.name }));
+}
+
+/**
+ * The link-preview image for a category: its newest still. Every entry's `og`
+ * derivative is already a static 1200x630 JPEG, but one frame pulled from a GIF
+ * represents it worse than a real still does. The 36 animated-only categories
+ * fall back to their newest animated frame, and `audio/` to its generated
+ * placard. `items` arrives newest-first in `canonicalOrder`, so the first match
+ * is the newest, and the card only changes when the category's content does.
+ */
+function pickShareImage(items: MemeEntry[]): MemeEntry | undefined {
+  return (
+    items.find((i) => i.kind === "still") ?? items.find((i) => i.kind === "animated") ?? items[0]
+  );
 }
 
 export async function generateMetadata({
@@ -23,7 +38,7 @@ export async function generateMetadata({
   if (!found) return { title: "Not found" };
 
   const { summary, items } = found;
-  const cover = items.find((i) => i.id === summary.coverIds[0]) ?? items[0];
+  const cover = pickShareImage(items);
   const description = `${formatCount(summary.count)} memes in ${summary.title}, ${formatSpan(summary.oldestAt, summary.newestAt)}.`;
 
   return {
